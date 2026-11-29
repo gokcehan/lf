@@ -568,9 +568,8 @@ func (app *app) runCmdSync(cmd *exec.Cmd, pauseAfter bool) {
 //	!       Yes   No     Yes    Yes     Yes     Pause and then resume
 //	&       No    Yes    No     No      No      Do nothing
 func (app *app) runShell(s string, args []string, prefix string) {
-	// report a dropped name so shell commands do not fail silently
 	if err := app.nav.exportFiles(); err != nil {
-		app.ui.echoerrf("shell: left out %s", err)
+		log.Printf("shell: left out %s", err)
 	}
 	app.ui.exportSizes()
 	app.exportMode()

@@ -654,7 +654,7 @@ func onLoad(app *app, files []string) {
 		// newline names must not reach the shell command
 		clean := slices.DeleteFunc(files, func(path string) bool { return strings.ContainsAny(path, "\n\r") })
 		if dropped := len(files) - len(clean); dropped > 0 {
-			app.ui.echoerrf("on-load: dropped %d name(s) with a newline from the arguments", dropped)
+			log.Printf("on-load: dropped %d name(s) with a newline from the arguments", dropped)
 		}
 		cmd.eval(app, clean)
 	}
