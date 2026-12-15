@@ -190,7 +190,7 @@ func newDir(path string) *dir {
 		log.Printf("reading directory: %s", err)
 	}
 
-	return &dir{
+	dir := &dir{
 		loadTime:     time.Now(),
 		path:         path,
 		files:        files,
@@ -198,6 +198,11 @@ func newDir(path string) *dir {
 		visualAnchor: -1,
 		noPerm:       os.IsPermission(err),
 	}
+
+	// sort before sending to the main loop so its re-sort works on ordered input
+	dir.sort()
+
+	return dir
 }
 
 func (dir *dir) sort() {
