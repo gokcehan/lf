@@ -24,7 +24,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, windows-11-arm]
     steps:
       - uses: actions/checkout@v7
 
@@ -78,6 +78,7 @@ jobs:
           - { os: solaris, arch: amd64 }
           - { os: windows, arch: "386" }
           - { os: windows, arch: amd64 }
+          - { os: windows, arch: arm64 }
           # Unsupported
           # - { os: aix, arch: ppc64 }
           # - { os: android, arch: "386" }
