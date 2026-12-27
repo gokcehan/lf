@@ -1478,7 +1478,7 @@ func (nav *nav) moveAsync(app *app, srcs []string, dstDir string) {
 
 				if errCount == oldCount {
 					if _, err := os.Lstat(inside); err == nil && os.IsNotExist(before) && srcStat.IsDir() {
-						sendErr("cannot move %s into itself", src)
+						sendErr("cannot copy a directory, '%s', into itself, '%s'", src, dst)
 					} else if err := os.RemoveAll(src); err != nil {
 						sendErr("%v", err)
 					}
