@@ -1453,6 +1453,10 @@ func (nav *nav) moveAsync(app *app, srcs []string, dstDir string) {
 
 				nav.copyTotalChan <- total
 
+				// the copy shows up in src if dstDir is src under another path, for example a bind mount
+				inside := filepath.Join(src, filepath.Base(dst))
+				_, before := os.Lstat(inside)
+
 				nums, errs := copyAll([]string{src}, dstDir, []string{"mode", "timestamps"})
 
 				oldCount := errCount
@@ -1473,7 +1477,9 @@ func (nav *nav) moveAsync(app *app, srcs []string, dstDir string) {
 				nav.copyTotalChan <- -total
 
 				if errCount == oldCount {
-					if err := os.RemoveAll(src); err != nil {
+					if _, err := os.Lstat(inside); err == nil && os.IsNotExist(before) && srcStat.IsDir() {
+						sendErr("cannot move %s into itself", src)
+					} else if err := os.RemoveAll(src); err != nil {
 						sendErr("%v", err)
 					}
 				}
