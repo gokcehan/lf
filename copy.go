@@ -104,6 +104,7 @@ func copyAll(srcs []string, dstDir string, preserve []string) (nums chan int64, 
 
 	go func() {
 		dirInfos := make(map[string]os.FileInfo)
+		dstStat, _ := os.Stat(dstDir)
 
 		for _, src := range srcs {
 			file := filepath.Base(src)
@@ -142,6 +143,11 @@ func copyAll(srcs []string, dstDir string, preserve []string) (nums chan int64, 
 				newPath := filepath.Join(dst, rel)
 				switch info.Mode() & os.ModeType {
 				case os.ModeDir:
+					// the path check above misses mounts, dstDir can be src or a directory in it under another path
+					if os.SameFile(info, dstStat) {
+						errs <- fmt.Errorf("cannot copy a directory, '%s', into itself, '%s'", src, dst)
+						return filepath.SkipAll
+					}
 					dstMode := os.ModePerm
 					if slices.Contains(preserve, "mode") {
 						dstMode = info.Mode()
