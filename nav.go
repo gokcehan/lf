@@ -206,6 +206,7 @@ func newDir(path string) *dir {
 }
 
 func (dir *dir) sort() {
+	gLocalOptsLock.Lock()
 	dir.sortby = getSortBy(dir.path)
 	dir.dircounts = getDirCounts(dir.path)
 	dir.dirfirst = getDirFirst(dir.path)
@@ -215,6 +216,7 @@ func (dir *dir) sort() {
 	dir.hiddenfiles = gOpts.hiddenfiles
 	dir.sortignorecase = getSortIgnoreCase(dir.path)
 	dir.sortignoredia = getSortIgnoreDia(dir.path)
+	gLocalOptsLock.Unlock()
 
 	dir.files = dir.allFiles
 

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"maps"
+	"sync"
 	"time"
 )
 
@@ -177,6 +178,9 @@ var gLocalOpts struct {
 	sortignorecase map[string]bool
 	sortignoredia  map[string]bool
 }
+
+// gLocalOptsLock guards the setlocal options while a directory is sorted in the background
+var gLocalOptsLock sync.Mutex
 
 func getDirCounts(path string) bool {
 	if val, ok := gLocalOpts.dircounts[path]; ok {
