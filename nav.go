@@ -190,7 +190,7 @@ func newDir(path string) *dir {
 		log.Printf("reading directory: %s", err)
 	}
 
-	return &dir{
+	dir := &dir{
 		loadTime:     time.Now(),
 		path:         path,
 		files:        files,
@@ -198,9 +198,15 @@ func newDir(path string) *dir {
 		visualAnchor: -1,
 		noPerm:       os.IsPermission(err),
 	}
+
+	// sort before sending to the main loop so its re-sort works on ordered input
+	dir.sort()
+
+	return dir
 }
 
 func (dir *dir) sort() {
+	gLocalOptsLock.Lock()
 	dir.sortby = getSortBy(dir.path)
 	dir.dircounts = getDirCounts(dir.path)
 	dir.dirfirst = getDirFirst(dir.path)
@@ -210,6 +216,7 @@ func (dir *dir) sort() {
 	dir.hiddenfiles = gOpts.hiddenfiles
 	dir.sortignorecase = getSortIgnoreCase(dir.path)
 	dir.sortignoredia = getSortIgnoreDia(dir.path)
+	gLocalOptsLock.Unlock()
 
 	dir.files = dir.allFiles
 

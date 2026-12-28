@@ -54,7 +54,9 @@ func applyLocalBoolOpt(localOpt map[string]bool, globalOpt bool, e *setLocalExpr
 		return err
 	}
 
+	gLocalOptsLock.Lock()
 	localOpt[e.path] = opt
+	gLocalOptsLock.Unlock()
 	return nil
 }
 
@@ -572,7 +574,9 @@ func (e *setLocalExpr) eval(app *app, _ []string) {
 			app.ui.echoerr(invalidSortErrorMessage)
 			return
 		}
+		gLocalOptsLock.Lock()
 		gLocalOpts.sortby[e.path] = method
+		gLocalOptsLock.Unlock()
 		app.nav.sort()
 	default:
 		err = fmt.Errorf("unknown option: %s", e.opt)
